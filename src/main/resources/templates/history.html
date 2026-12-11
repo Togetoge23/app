@@ -1,0 +1,18 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2>発注履歴</h2><p th:if="${#lists.isEmpty(history)}">まだ履歴がありません。</p>
+        <details th:each="order : ${history}">
+            <summary th:text="|${order.date}　¥${order.total}　${order.items.size()}品|"></summary>
+            <p th:text="|納品予定：${order.delivery ?: '未設定'}|"></p>
+            <div class="bar" th:each="line,s : ${order.items}">
+                <span th:text="|${line.name} ${line.quantity}${line.unit}　受取 ${line.received}|"></span>
+                <form th:if="${order.delivery != null and line.quantity > line.received}" method="post" th:action="@{/history/receive}">
+                    <input th:replace="~{shared :: version}"><input type="hidden" name="order" th:value="${order.date}">
+                    <input type="hidden" name="line" th:value="${s.index}">
+                    <label>今回の納品数量<input name="quantity" type="number" step="any" min="0" th:max="${line.quantity - line.received}" th:value="${line.quantity - line.received}" required></label>
+                    <button>納品確認</button>
+                </form>
+            </div>
+        </details>
+    </section>
+</th:block>

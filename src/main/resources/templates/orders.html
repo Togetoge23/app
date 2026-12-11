@@ -1,0 +1,34 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2>業者別発注リスト</h2><p th:text="|対象日：${date} ／ 合計 ¥${total}|"></p>
+        <small>仕入れ先で発注してから完了を押してください。</small>
+    </section>
+    <section th:each="g : ${groups}" th:with="v=${g.supplier}">
+        <h2 th:text="${v.name}"></h2><small th:text="|${v.method} ${v.cutoff ?: ''} ／ ¥${g.total}|"></small>
+        <div class="bar"><a th:if="${!#strings.isEmpty(v.url)}" class="sitebtn" th:href="${v.url}" target="_blank" rel="noopener">発注サイトを開く</a>
+            <a data-page-link class="sitebtn" th:href="@{/(page='suppliers',edit=${v.name})}">業者設定</a></div>
+        <div class="scroll"><table>
+            <tr><th>商品</th><th>推奨</th><th>発注数</th><th>商品ページ</th></tr>
+            <tr th:each="r : ${g.rows}" th:with="p=${r.product}">
+                <td><b th:text="${p.name}"></b><br><small th:text="|${p.code} ${p.unit}|"></small></td>
+                <td th:text="${r.recommended}"></td>
+                <td><form method="post" th:action="@{/inventory/adjust}">
+                    <input th:replace="~{shared :: version}"><input type="hidden" name="id" th:value="${p.id}">
+                    <input aria-label="発注数" type="number" name="quantity" min="0" step="any" th:value="${r.actual}" required><button>変更</button>
+                </form></td>
+                <td><a class="sitebtn" th:if="${!#strings.isEmpty(p.url)}" th:href="${p.url}" target="_blank" rel="noopener">開く</a></td>
+            </tr>
+        </table></div>
+        <pre th:text="${g.message}"></pre>
+        <div class="bar">
+            <button class="secondary" type="button" data-copy>発注内容コピー</button>
+            <a th:if="${v.method == 'メール' and !#strings.isEmpty(v.email)}" class="sitebtn"
+               th:href="|mailto:${#uris.escapePathSegment(v.email)}?subject=発注依頼&amp;body=${#uris.escapeQueryParam(g.message)}|">メール作成</a>
+            <form method="post" th:action="@{/orders}" data-confirm="実際に発注済みですか？ 入荷予定に反映します。">
+                <input th:replace="~{shared :: version}"><input type="hidden" name="vendor" th:value="${v.name}">
+                <label>納品予定日<input name="delivery" type="date" th:value="${date}" required></label>
+                <button th:disabled="${!g.orderable}">発注完了</button>
+            </form>
+        </div>
+    </section>
+</th:block>

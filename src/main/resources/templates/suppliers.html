@@ -1,0 +1,23 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2>仕入れ先登録・編集</h2>
+        <form method="post" th:action="@{/suppliers}">
+            <input th:replace="~{shared :: version}">
+            <label>業者名<input name="name" th:value="${supplier.name}" required></label>
+            <label>発注方法<select name="method"><option th:each="m : ${ {'Web','メール','LINE','FAX','電話','その他'} }" th:text="${m}" th:selected="${m == supplier.method}"></option></select></label>
+            <label>発注サイトURL<input name="url" type="url" th:value="${supplier.url}"></label>
+            <label>メールアドレス<input name="email" type="email" th:value="${supplier.email}"></label>
+            <label>電話・FAX番号<input name="phone" type="text" th:value="${supplier.phone}"></label>
+            <label>発注締切<input name="cutoff" type="time" th:value="${supplier.cutoff}"></label>
+            <button>保存</button>
+        </form>
+    </section>
+    <section>
+        <h2>仕入れ先一覧</h2>
+        <div class="supplier" th:each="v : ${suppliers.values()}">
+            <b th:text="${v.name}"></b> <small th:text="|${v.method} ${v.cutoff ?: ''}|"></small>
+            <a class="sitebtn" th:if="${!#strings.isEmpty(v.url)}" th:href="${v.url}" target="_blank" rel="noopener">発注サイトを開く</a>
+            <a data-page-link class="sitebtn" th:href="@{/(page='suppliers',edit=${v.name})}">設定</a>
+        </div>
+    </section>
+</th:block>

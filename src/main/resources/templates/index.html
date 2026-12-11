@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SMART ORDER</title>
+    <link rel="stylesheet" th:href="@{/css/smart-order.css}">
+    <script defer th:src="@{/js/smart-order.js}"></script>
+</head>
+<body>
+    <header><div><small>飲食店向け発注管理</small><h1>SMART ORDER</h1></div></header>
+    <main>
+        <nav aria-label="画面選択">
+            <a data-page-link class="sitebtn" th:classappend="${page == 'inventory' ? 'active' : ''}" th:href="@{/(page='inventory')}">ホーム・在庫</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'products' ? 'active' : ''}" th:href="@{/(page='products')}">商品登録</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'suppliers' ? 'active' : ''}" th:href="@{/(page='suppliers')}">仕入れ先</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'calendar' ? 'active' : ''}" th:href="@{/(page='calendar')}">営業カレンダー</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'orders' ? 'active' : ''}" th:href="@{/(page='orders')}">発注リスト</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'history' ? 'active' : ''}" th:href="@{/(page='history')}">発注履歴</a>
+            <a data-page-link class="sitebtn" th:classappend="${page == 'backup' ? 'active' : ''}" th:href="@{/(page='backup')}">バックアップ</a>
+        </nav>
+        <div id="status" role="status" th:text="${message}"></div>
+        <th:block th:if="${page == 'inventory'}"><th:block th:replace="~{inventory :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'products'}"><th:block th:replace="~{products :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'suppliers'}"><th:block th:replace="~{suppliers :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'calendar'}"><th:block th:replace="~{calendar :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'orders'}"><th:block th:replace="~{orders :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'history'}"><th:block th:replace="~{history :: markup}"></th:block></th:block>
+        <th:block th:if="${page == 'backup'}"><th:block th:replace="~{backup :: markup}"></th:block></th:block>
+    </main>
+    <footer>試作版：データはセッション内に保存されます。終了前にバックアップを保存してください。</footer>
+    <dialog id="page-loading" class="page-loading" aria-label="画面の読み込み">
+        <span class="page-loading-spinner" aria-hidden="true"></span>
+        <p role="status">読み込み中…</p>
+    </dialog>
+</body>
+</html>

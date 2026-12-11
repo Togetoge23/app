@@ -1,0 +1,14 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2>データ管理</h2>
+        <p>JSONファイルで商品・取引履歴・設定を保存、復元できます。</p>
+        <a class="sitebtn" th:href="@{/backup/download}">バックアップ保存</a>
+        <button hidden type="button" id="legacy-export">旧ブラウザ版のバックアップを保存</button>
+        <form method="post" enctype="multipart/form-data" th:action="@{/backup/restore}" data-confirm="現在のデータを上書きしますか？">
+            <input th:replace="~{shared :: version}"><label>バックアップ復元<input type="file" name="file" accept=".json,application/json" required></label><button>復元</button>
+        </form>
+        <form method="post" th:action="@{/backup/reset}" data-confirm="全商品と履歴を削除しますか？">
+            <input th:replace="~{shared :: version}"><button class="danger">全データ削除</button>
+        </form>
+    </section>
+</th:block>

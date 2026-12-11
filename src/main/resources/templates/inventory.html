@@ -1,0 +1,39 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2>発注対象日</h2>
+        <form method="post" th:action="@{/date}">
+            <input th:replace="~{shared :: version}">
+            <label>対象日<input type="date" name="date" th:value="${date}" required></label>
+            <button>表示</button>
+        </form>
+        <p th:text="${calendar.open(date) ? '営業日・売上予測 ¥' + calendar.forecast(date) : '休業日・推奨発注なし'}"></p>
+        <a data-page-link class="sitebtn" th:href="@{/(page='calendar')}">営業カレンダー</a>
+    </section>
+    <div class="tiles">
+        <div class="tile"><small>発注予定額（概算）</small><strong th:text="|¥${#numbers.formatDecimal(total, 1, 'COMMA', 0, 'POINT')}|"></strong></div>
+        <div class="tile"><small>発注必要</small><strong th:text="|${needed} 品|"></strong></div>
+        <div class="tile"><small>登録商品</small><strong th:text="|${#lists.size(rows)} 品|"></strong></div>
+    </div>
+    <section>
+        <h2>在庫入力</h2>
+        <div class="scroll"><table>
+            <tr><th>商品 / 業者</th><th>現在庫</th><th>入荷予定</th><th>調整後の必要在庫</th><th>推奨発注</th><th>金額</th></tr>
+            <tr th:each="r : ${rows}" th:with="p=${r.product}">
+                <td><b th:text="${p.name}"></b><br><small th:text="|${p.vendor} · ${p.unit}|"></small></td>
+                <td><form method="post" th:action="@{/inventory/stock}">
+                    <input th:replace="~{shared :: version}">
+                    <input type="hidden" name="id" th:value="${p.id}">
+                    <label>現在庫<input type="number" step="any" name="quantity" min="0" th:value="${p.stock}" required></label><button class="secondary">保存</button>
+                </form></td>
+                <td><form method="post" th:action="@{/inventory/incoming}">
+                    <input th:replace="~{shared :: version}">
+                    <input type="hidden" name="id" th:value="${p.id}">
+                    <label>入荷予定<input type="number" step="any" name="quantity" min="0" th:value="${p.incoming}" required></label><button class="secondary">修正</button>
+                </form></td>
+                <td th:text="${r.target.toPlainString()}"></td><td th:text="|${r.recommended} ${p.unit}|"></td>
+                <td th:text="|¥${#numbers.formatDecimal(r.amount(), 1, 'COMMA', 0, 'POINT')}|"></td>
+            </tr>
+        </table></div>
+        <a data-page-link class="sitebtn" th:href="@{/(page='orders')}">発注リストへ</a>
+    </section>
+</th:block>

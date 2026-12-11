@@ -1,0 +1,47 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <div class="calhead">
+            <a data-page-link class="sitebtn" aria-label="前月" th:href="@{/(page='calendar',month=${month.minusMonths(1)})}">‹</a>
+            <h2 th:text="|${month.year}年 ${month.monthValue}月|"></h2>
+            <a data-page-link class="sitebtn" aria-label="翌月" th:href="@{/(page='calendar',month=${month.plusMonths(1)})}">›</a>
+        </div>
+        <p>日付を押すと営業・休業が切り替わります。</p>
+        <div class="bar"><span class="legend openlegend" th:text="|営業日 ${openCount}日|"></span>
+            <span class="legend closedlegend" th:text="|休業日 ${days.size() - openCount}日|"></span></div>
+        <form class="calgrid" method="post" th:action="@{/calendar/toggle}">
+            <input th:replace="~{shared :: version}">
+            <small class="week" th:each="w : ${weekdays}" th:text="${w}"></small>
+            <span th:each="blank : ${blanks}"></span>
+            <button class="calday" th:each="d : ${days}" name="day" th:value="${d}" th:classappend="${calendar.open(d) ? '' : 'closed'}">
+                <b th:text="${d.dayOfMonth}"></b><span th:text="${calendar.open(d) ? '営業' : '休業'}"></span>
+            </button>
+        </form>
+        <form method="post" th:action="@{/calendar/open}" data-confirm="この月を全日営業に戻しますか？">
+            <input th:replace="~{shared :: version}"><button class="secondary" name="month" th:value="${month}">この月を全日営業に戻す</button>
+        </form>
+        <details><summary>毎週の定休日を一括設定</summary>
+            <div class="weekset"><form th:each="w,s : ${weekdays}" method="post" th:action="@{/calendar/week}">
+                <input th:replace="~{shared :: version}"><input type="hidden" name="weekday" th:value="${s.index}">
+                <input type="hidden" name="month" th:value="${month}">
+                <label><input type="checkbox" name="closed" value="true" th:checked="${calendar.closed.contains(s.index)}" onchange="this.form.requestSubmit()">[[${w}]]曜</label>
+            </form></div>
+        </details>
+    </section>
+    <section>
+        <h2>売上予測・発注調整</h2>
+        <form method="post" th:action="@{/date}">
+            <input th:replace="~{shared :: version}"><input type="hidden" name="page" value="calendar">
+            <label>対象日<input type="date" name="date" th:value="${date}" required></label><button>表示</button>
+        </form>
+        <form method="post" th:action="@{/calendar/sales}">
+            <input th:replace="~{shared :: version}"><input type="hidden" name="date" th:value="${date}">
+            <label>通常売上（円）<input type="number" name="base" min="1" th:value="${calendar.baseSales}" required></label>
+            <label>予備在庫（%）<input type="number" name="safety" min="0" max="100" th:value="${calendar.safety}" required></label>
+            <label>予測売上（円・空欄は通常売上）<input type="number" name="sales" min="0" th:value="${calendar.day(date).sales}"></label>
+            <label>メモ<input name="note" th:value="${calendar.day(date).note}"></label>
+            <button>売上設定を保存</button>
+        </form>
+        <p th:text="|${date} ／ ${calendar.open(date) ? '営業日' : '休業日'} ／ 予測売上 ¥${calendar.forecast(date)}|"></p>
+        <a data-page-link class="sitebtn" th:href="@{/(page='inventory')}">発注画面へ</a>
+    </section>
+</th:block>

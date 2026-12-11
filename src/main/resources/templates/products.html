@@ -1,0 +1,42 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="markup">
+    <section>
+        <h2 th:text="${#strings.isEmpty(productForm.id) ? '商品登録' : '商品編集'}"></h2>
+        <form method="post" id="product" th:action="@{/products}" th:object="${productForm}" th:data-lookup="@{/products/lookup}">
+            <input th:replace="~{shared :: version}">
+            <input type="hidden" th:field="*{id}">
+            <div class="actions"><label>商品ページURL<input th:field="*{url}" inputmode="url"></label>
+                <button type="button" id="import-product">商品情報を取得</button>
+                <button type="button" id="open-product" class="secondary">商品ページを開く</button>
+            </div>
+            <small id="import-status" role="status"></small>
+            <label>商品名<input th:field="*{name}" required></label>
+            <label>仕入れ先<input th:field="*{vendor}" list="vendor-options" required></label>
+            <datalist id="vendor-options"><option th:each="v : ${suppliers.values()}" th:value="${v.name}"></option></datalist>
+            <label>単位<input th:field="*{unit}"></label>
+            <label>単位あたり単価（円）<input type="number" step="any" min="0" th:field="*{price}"></label>
+            <label>目標在庫<input type="number" step="any" min="0" th:field="*{target}"></label>
+            <label>発注単位<input type="number" step="any" min="0.000001" th:field="*{lot}"></label>
+            <label>現在庫<input type="number" step="any" min="0" th:field="*{stock}"></label>
+            <label>入荷予定<input type="number" step="any" min="0" th:field="*{incoming}"></label>
+            <label>カテゴリー<select th:field="*{category}"><option th:each="c : ${ {'食材','ドリンク','消耗品','衛生用品','備品','その他'} }" th:value="${c}" th:text="${c}"></option></select></label>
+            <label>商品コード<input th:field="*{code}"></label>
+            <label>売上連動<select th:field="*{fixed}"><option value="false">連動する</option><option value="true">固定在庫</option></select></label>
+            <div class="actions"><button>保存</button><a data-page-link class="sitebtn" th:href="@{/(page='products')}">クリア</a></div>
+        </form>
+    </section>
+    <section>
+        <h2>商品マスター</h2>
+        <div class="scroll"><table>
+            <tr><th>商品名</th><th>カテゴリー</th><th>業者</th><th>単価</th><th>発注単位</th><th>操作</th></tr>
+            <tr th:each="p : ${items}">
+                <td th:text="${p.name}"></td><td th:text="${p.category}"></td><td th:text="${p.vendor}"></td>
+                <td th:text="|¥${#numbers.formatDecimal(p.price, 1, 'COMMA', 0, 'POINT')}|"></td><td th:text="|${p.lot} ${p.unit}|"></td>
+                <td><a data-page-link class="sitebtn" th:href="@{/(page='products',edit=${p.id})}">編集</a>
+                    <form method="post" th:action="@{/products/delete}" data-confirm="この商品を削除しますか？">
+                        <input th:replace="~{shared :: version}"><input type="hidden" name="id" th:value="${p.id}"><button class="danger">削除</button>
+                    </form>
+                </td>
+            </tr>
+        </table></div>
+    </section>
+</th:block>
